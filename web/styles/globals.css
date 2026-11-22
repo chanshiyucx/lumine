@@ -20,34 +20,8 @@
 }
 
 @theme {
-  --animate-svg-text: svg-text 10s infinite ease-in-out backwards;
   --animate-preview-enter: preview-enter 0.2s ease-out forwards;
   --animate-delayed-reveal: delayed-reveal 160ms ease-out 350ms backwards;
-
-  @keyframes svg-text {
-    0% {
-      stroke-dashoffset: var(--path-length);
-      fill-opacity: 0;
-    }
-    30% {
-      fill-opacity: 1;
-    }
-    40% {
-      stroke-dashoffset: 0;
-      fill-opacity: 1;
-    }
-    50% {
-      fill-opacity: 1;
-    }
-    80% {
-      stroke-dashoffset: var(--path-length);
-      fill-opacity: 0;
-    }
-    100% {
-      stroke-dashoffset: var(--path-length);
-      fill-opacity: 0;
-    }
-  }
 
   @keyframes delayed-reveal {
     from {
@@ -99,30 +73,11 @@
   }
 }
 
-@utility logo-path {
-  stroke-dasharray: var(--path-length);
-  stroke-dashoffset: var(--path-length);
-  stroke: var(--color-subtle);
-  fill: var(--color-subtle);
-  animation-delay: var(--delay, 0s);
-  transition:
-    fill 0.3s ease,
-    stroke 0.3s ease;
-  @apply animate-svg-text;
-}
-
 @utility scrollbar-hide {
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
     display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .logo-path {
-    animation: none;
-    stroke-dashoffset: 0;
   }
 }
 
