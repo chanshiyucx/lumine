@@ -99,7 +99,7 @@ function ActiveProgressivePhoto({
         <m.div
           key={`${photo.id}:${state.src}`}
           initial={{ opacity: 0 }}
-          animate={{ opacity: isOriginalReady ? 1 : 0 }}
+          animate={isOriginalReady ? { opacity: 1 } : undefined}
           transition={
             reduceMotion ? { duration: 0 } : VIEWER_MOTION.originalFadeIn
           }

@@ -15,6 +15,10 @@ import { ThumbnailRail } from './thumbnail-rail'
 const NAVIGATION_BUTTON_CLASS =
   'circle-button pointer-events-auto absolute top-1/2 hidden -translate-y-1/2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 lg:inline-flex [@media(hover:none)]:hidden'
 
+const TOOLBAR_HIDDEN = { opacity: 0, y: -6 }
+const NAVIGATION_HIDDEN = { opacity: 0 }
+const RAIL_HIDDEN = { opacity: 0, y: 24 }
+
 interface ViewerToolbarProps {
   canInteract: boolean
   canToggleInfoPanel: boolean
@@ -47,8 +51,8 @@ export function ViewerToolbar({
       className="absolute top-[calc(env(safe-area-inset-top)+0.5rem)] right-[calc(env(safe-area-inset-right)+0.5rem)] z-50 flex gap-2"
       data-viewer-chrome="toolbar"
       inert={!isInteractive}
-      initial={phase === 'entering' ? { opacity: 0, y: -6 } : false}
-      animate={{ opacity: isVisible ? 1 : 0, y: isVisible ? 0 : -6 }}
+      initial={phase === 'entering' && isVisible ? TOOLBAR_HIDDEN : false}
+      animate={isVisible ? { opacity: 1, y: 0 } : TOOLBAR_HIDDEN}
       transition={
         isVisible
           ? VIEWER_MOTION.chrome.toolbar.enter
@@ -132,8 +136,8 @@ export function ViewerNavigation({
       data-viewer-chrome="navigation"
       inert={!isInteractive}
       className="pointer-events-none absolute inset-0 z-50"
-      initial={phase === 'entering' ? { opacity: 0 } : false}
-      animate={{ opacity: isVisible ? 1 : 0 }}
+      initial={phase === 'entering' && isVisible ? NAVIGATION_HIDDEN : false}
+      animate={isVisible ? { opacity: 1 } : NAVIGATION_HIDDEN}
       transition={
         isVisible
           ? VIEWER_MOTION.chrome.toolbar.enter
@@ -192,8 +196,8 @@ export function ViewerThumbnailRail({
     <m.div
       data-viewer-chrome="thumbnail-rail"
       inert={!isInteractive}
-      initial={phase === 'entering' ? { opacity: 0, y: 24 } : false}
-      animate={{ opacity: isVisible ? 1 : 0, y: isVisible ? 0 : 24 }}
+      initial={phase === 'entering' && isVisible ? RAIL_HIDDEN : false}
+      animate={isVisible ? { opacity: 1, y: 0 } : RAIL_HIDDEN}
       transition={
         isVisible
           ? VIEWER_MOTION.chrome.rail.enter

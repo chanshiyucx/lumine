@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { MapRef } from 'react-map-gl/maplibre'
-import { MAP_STYLE_URL } from '@/lib/map-config'
+import { MAP_STYLE_URL, MAP_WORKER_URL } from '@/lib/map-config'
 import type { PhotoLocation } from '@/lib/photo'
 
 interface ViewerLocationMapProps {
@@ -98,6 +98,7 @@ export function ViewerLocationMap({
           zoom: LOCATION_ZOOM,
         }}
         mapStyle={MAP_STYLE_URL}
+        workerUrl={MAP_WORKER_URL}
         interactive={false}
         attributionControl={false}
         onLoad={() => setIsLoaded(true)}

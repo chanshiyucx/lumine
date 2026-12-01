@@ -155,14 +155,14 @@ export function ViewerInfoPanel({
   onClose,
 }: ViewerInfoPanelProps) {
   const isMobilePresentation = presentation.mode === 'mobile'
-  // A temporary input lock must not restart the histogram or map effects.
   const isActive = isOpen && isViewerVisible && isViewerInteractive
   const isInteractive = isActive && !isInputDisabled
   const panelMotionStyle: MotionStyle = isMobilePresentation
     ? presentation.style
     : { opacity: 1, y: 0 }
-  // The mobile sheet rises from below; the desktop panel slides in from the side.
-  const hiddenOffset = isMobilePresentation ? { x: 0, y: 24 } : { x: 32, y: 0 }
+  const hidden = isMobilePresentation
+    ? { opacity: 0, x: 0, y: 24 }
+    : { opacity: 0, x: 32, y: 0 }
 
   return (
     <aside
@@ -177,12 +177,8 @@ export function ViewerInfoPanel({
       <m.div
         data-viewer-chrome="info-panel"
         className="h-full"
-        initial={{ opacity: 0, ...hiddenOffset }}
-        animate={
-          isViewerVisible
-            ? { opacity: 1, x: 0, y: 0 }
-            : { opacity: 0, ...hiddenOffset }
-        }
+        initial={isViewerVisible ? hidden : false}
+        animate={isViewerVisible ? { opacity: 1, x: 0, y: 0 } : hidden}
         transition={
           isViewerVisible
             ? VIEWER_MOTION.chrome.panel.enter

@@ -111,7 +111,7 @@ export const ThumbnailRail = memo(function ThumbnailRail({
     [photos],
   )
 
-  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Virtual manages imperative scroll state internally and stays local to this component.
+  // TanStack Virtual manages imperative scroll state internally and stays local to this component.
   const virtualizer = useVirtualizer({
     count: photos.length,
     getScrollElement: () => railViewportRef.current,

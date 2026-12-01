@@ -1,4 +1,8 @@
-import Supercluster from 'supercluster'
+import Supercluster, {
+  type AnyProps,
+  type ClusterFeature,
+  type PointFeature,
+} from 'supercluster'
 import { CLUSTER_RADIUS, WORLD_BOUNDS } from '@/lib/map-config'
 import type { MapLocation } from '@/lib/map-types'
 import { clampMapLatitude } from './map-viewport'
@@ -16,19 +20,13 @@ interface ItemPointProperties<T extends LocatedItem> {
 }
 
 function getCandidateCount<T extends LocatedItem>(
-  candidate:
-    | Supercluster.ClusterFeature<Supercluster.AnyProps>
-    | Supercluster.PointFeature<ItemPointProperties<T>>,
+  candidate: ClusterFeature<AnyProps> | PointFeature<ItemPointProperties<T>>,
 ) {
   return 'cluster' in candidate.properties
     ? candidate.properties.point_count
     : 1
 }
 
-/**
- * Selects a clearly dominant geographic group for the initial viewport.
- * Falls back to every item when the map has no single dominant region.
- */
 export function getInitialFocusItems<T extends LocatedItem>(
   items: readonly T[],
 ): readonly T[] {
@@ -36,16 +34,14 @@ export function getInitialFocusItems<T extends LocatedItem>(
     return items
   }
 
-  const points: Supercluster.PointFeature<ItemPointProperties<T>>[] = items.map(
-    (item) => ({
-      type: 'Feature',
-      properties: { item },
-      geometry: {
-        type: 'Point',
-        coordinates: [item.location.lng, clampMapLatitude(item.location.lat)],
-      },
-    }),
-  )
+  const points: PointFeature<ItemPointProperties<T>>[] = items.map((item) => ({
+    type: 'Feature',
+    properties: { item },
+    geometry: {
+      type: 'Point',
+      coordinates: [item.location.lng, clampMapLatitude(item.location.lat)],
+    },
+  }))
   const clusterIndex = new Supercluster<ItemPointProperties<T>>({
     radius: CLUSTER_RADIUS,
   }).load(points)

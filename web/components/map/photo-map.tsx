@@ -8,6 +8,7 @@ import MapView, {
 import {
   MAP_MAX_ZOOM,
   MAP_STYLE_URL,
+  MAP_WORKER_URL,
   WORLD_BOUNDS,
   type MapBounds,
 } from '@/lib/map-config'
@@ -244,6 +245,7 @@ export function PhotoMap({ albumItems, photos, photoId }: PhotoMapProps) {
         minZoom={MAP_MIN_ZOOM}
         maxZoom={MAP_MAX_ZOOM}
         mapStyle={MAP_STYLE_URL}
+        workerUrl={MAP_WORKER_URL}
         projection={{ type: 'mercator' }}
         attributionControl={false}
         onClick={() => setPinnedSelection(null)}

@@ -1,4 +1,4 @@
-import Supercluster from 'supercluster'
+import Supercluster, { type PointFeature } from 'supercluster'
 import type { ImageLoading } from '@/components/image/thumbnail-image'
 import {
   CLUSTER_RADIUS,
@@ -97,7 +97,7 @@ export function createMapClusterLayer<T extends MapItem>(
   const selectedItem = pinnedItemKey
     ? (items.find((item) => item.key === pinnedItemKey) ?? null)
     : null
-  const points: Supercluster.PointFeature<MapPointProperties<T>>[] = items
+  const points: PointFeature<MapPointProperties<T>>[] = items
     .filter((item) => item.key !== selectedItem?.key)
     .map((item) => ({
       type: 'Feature',

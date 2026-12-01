@@ -181,7 +181,6 @@ Run these inside `web/`:
 ```bash
 pnpm lint        # Check code style
 pnpm type-check  # Check TypeScript
-pnpm test        # Run tests
 pnpm build       # Create a production build
 pnpm start       # Run the production build
 ```
