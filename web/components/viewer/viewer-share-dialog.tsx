@@ -222,7 +222,6 @@ function SharePreview({ src, alt, thumbHash }: SharePreviewProps) {
               )}
               onLoad={() => setStatus('ready')}
               onError={() => setStatus('error')}
-              unoptimized
             />
           </>
         )}

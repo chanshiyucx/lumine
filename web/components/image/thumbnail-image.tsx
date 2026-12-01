@@ -46,7 +46,6 @@ export function ThumbnailImage({
         decoding="auto"
         draggable={false}
         loading={loading}
-        unoptimized
       />
     </span>
   )

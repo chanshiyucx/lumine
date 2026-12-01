@@ -100,7 +100,6 @@ export function ZoomableImage({
             draggable={false}
             loading="eager"
             decoding="async"
-            unoptimized
             onLoad={handleImageLoad}
             onError={() => onError?.(new Error('Failed to load image'))}
           />
