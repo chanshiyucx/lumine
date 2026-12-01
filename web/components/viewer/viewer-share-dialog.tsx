@@ -215,7 +215,6 @@ function SharePreview({ src, alt, thumbHash }: SharePreviewProps) {
               alt={alt}
               fill
               loading="eager"
-              sizes="(max-width: 768px) calc(100vw - 3.5rem), 45rem"
               className={cn(
                 'object-cover transition-opacity duration-300',
                 isLoading ? 'opacity-0' : 'opacity-100',
@@ -280,7 +279,7 @@ export function ViewerShareDialog({
     onClose()
   }
 
-  const handleDownload = async (target: DownloadTarget) => {
+  const handleDownload = (target: DownloadTarget) => {
     const url = target === 'original' ? photo.original.url : ogPreviewUrl
     const fileName =
       target === 'original'
@@ -289,13 +288,12 @@ export function ViewerShareDialog({
 
     setDownloads((current) => ({ ...current, [target]: true }))
 
-    try {
-      await downloadFile(url, fileName)
-    } catch {
-      window.open(url, '_blank', 'noopener,noreferrer')
-    } finally {
-      setDownloads((current) => ({ ...current, [target]: false }))
-    }
+    // Promise#finally instead of a finally clause, which React Compiler cannot compile.
+    void downloadFile(url, fileName)
+      .catch(() => window.open(url, '_blank', 'noopener,noreferrer'))
+      .finally(() =>
+        setDownloads((current) => ({ ...current, [target]: false })),
+      )
   }
 
   const encodedShareUrl = encodeURIComponent(shareUrl)
@@ -388,13 +386,13 @@ export function ViewerShareDialog({
             icon={<Download2Line className="size-4.5" aria-hidden="true" />}
             label={downloads.original ? '…' : 'Original'}
             disabled={downloads.original}
-            onClick={() => void handleDownload('original')}
+            onClick={() => handleDownload('original')}
           />
           <ShareActionButton
             icon={<PicLine className="size-4.5" aria-hidden="true" />}
             label={downloads.preview ? '…' : 'Preview'}
             disabled={downloads.preview}
-            onClick={() => void handleDownload('preview')}
+            onClick={() => handleDownload('preview')}
           />
         </div>
       </m.div>

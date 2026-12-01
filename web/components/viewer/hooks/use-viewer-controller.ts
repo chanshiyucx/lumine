@@ -79,7 +79,10 @@ export function useViewerController({
   }
 
   const getSessionId = () => {
-    sessionIdRef.current ??= createSessionId()
+    if (sessionIdRef.current === null) {
+      sessionIdRef.current = createSessionId()
+    }
+
     return sessionIdRef.current
   }
 
