@@ -111,7 +111,6 @@ export const ThumbnailRail = memo(function ThumbnailRail({
     [photos],
   )
 
-  // TanStack Virtual manages imperative scroll state internally and stays local to this component.
   const virtualizer = useVirtualizer({
     count: photos.length,
     getScrollElement: () => railViewportRef.current,

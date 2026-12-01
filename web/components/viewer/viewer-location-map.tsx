@@ -131,7 +131,7 @@ export function ViewerLocationMap({
           rel="noopener noreferrer"
           prefetch={false}
           aria-label="View photo location on the map in a new tab"
-          className="absolute inset-0 cursor-pointer rounded-md transition-colors duration-200 hover:bg-black/10 focus-visible:outline-offset-[-2px]"
+          className="absolute inset-0 cursor-pointer rounded-md transition-colors duration-200 hover:bg-black/10 focus-visible:-outline-offset-2"
         />
       )}
     </div>

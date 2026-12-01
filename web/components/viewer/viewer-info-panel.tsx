@@ -130,7 +130,6 @@ function ViewerInfoPanelContent({
         <InfoRows rows={getShootingSettingsRows(photo)} />
       </InfoSection>
 
-      {/* Hidden rather than unmounted, so the map instance survives photos without GPS. */}
       <InfoSection title="Location" hidden={photo.location === undefined}>
         <InfoRows rows={getLocationInfoRows(photo)} />
         <ViewerLocationMap
