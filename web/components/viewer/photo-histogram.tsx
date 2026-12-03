@@ -1,20 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Photo } from '@/lib/photo'
 import {
-  calculateSpringProgress,
-  copyHistogram,
-  createHistogramRenderer,
-  interpolateHistogram,
-} from './lib/histogram-renderer'
+  useAnimatedHistogram,
+  type CanvasSize,
+} from './hooks/use-animated-histogram'
 import {
-  createHistogramBins,
   getHistogram,
   peekHistogram,
   type HistogramBins,
 } from './lib/photo-histogram'
-
-const HISTOGRAM_ANIMATION_DURATION_MS = 750
-const HISTOGRAM_ANIMATION_REST_DELTA = 0.001
 
 interface DisplayedHistogram {
   bins: HistogramBins
@@ -29,10 +23,6 @@ interface PhotoHistogramProps {
 export function PhotoHistogram({ isActive, photo }: PhotoHistogramProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const previousHistogramRef = useRef<HistogramBins>(null)
-  const currentVisualHistogramRef = useRef<HistogramBins>(null)
-  const animationStartHistogramRef = useRef<HistogramBins>(null)
-  const interpolationBufferRef = useRef<HistogramBins>(null)
   const [displayedHistogram, setDisplayedHistogram] =
     useState<DisplayedHistogram | null>(() => {
       const key = photo.thumbnail.url
@@ -40,10 +30,7 @@ export function PhotoHistogram({ isActive, photo }: PhotoHistogramProps) {
       return bins ? { bins, key } : null
     })
   const histogram = displayedHistogram?.bins ?? null
-  const [dimensions, setDimensions] = useState<{
-    height: number
-    width: number
-  }>({
+  const [dimensions, setDimensions] = useState<CanvasSize>({
     height: 0,
     width: 0,
   })
@@ -119,79 +106,7 @@ export function PhotoHistogram({ isActive, photo }: PhotoHistogramProps) {
     }
   }, [isActive, photo.thumbnail.url])
 
-  useEffect(() => {
-    if (!isActive) {
-      previousHistogramRef.current = histogram
-      currentVisualHistogramRef.current = histogram
-      return
-    }
-
-    const canvas = canvasRef.current
-    if (
-      !canvas ||
-      !histogram ||
-      dimensions.width <= 0 ||
-      dimensions.height <= 0
-    ) {
-      return
-    }
-
-    const renderHistogram = createHistogramRenderer(canvas, dimensions)
-    if (!renderHistogram) {
-      return
-    }
-
-    const currentStartHistogram =
-      currentVisualHistogramRef.current ?? previousHistogramRef.current
-
-    if (!currentStartHistogram || previousHistogramRef.current === histogram) {
-      renderHistogram(histogram)
-      previousHistogramRef.current = histogram
-      currentVisualHistogramRef.current = histogram
-      return
-    }
-
-    const animationStartHistogram = copyHistogram(
-      currentStartHistogram,
-      animationStartHistogramRef.current ?? createHistogramBins(),
-    )
-    animationStartHistogramRef.current = animationStartHistogram
-    const interpolationBuffer =
-      interpolationBufferRef.current ?? createHistogramBins()
-    interpolationBufferRef.current = interpolationBuffer
-    const startAt = performance.now()
-
-    const animate = (now: number) => {
-      const elapsedMs = now - startAt
-      const progress = calculateSpringProgress(elapsedMs / 1000)
-
-      const interpolated = interpolateHistogram(
-        animationStartHistogram,
-        histogram,
-        progress,
-        interpolationBuffer,
-      )
-
-      currentVisualHistogramRef.current = interpolated
-      renderHistogram(interpolated)
-
-      const isCompleted =
-        Math.abs(1 - progress) < HISTOGRAM_ANIMATION_REST_DELTA ||
-        elapsedMs >= HISTOGRAM_ANIMATION_DURATION_MS
-
-      if (!isCompleted) {
-        frame = window.requestAnimationFrame(animate)
-      } else {
-        renderHistogram(histogram)
-        previousHistogramRef.current = histogram
-        currentVisualHistogramRef.current = histogram
-      }
-    }
-
-    let frame = window.requestAnimationFrame(animate)
-
-    return () => window.cancelAnimationFrame(frame)
-  }, [dimensions, histogram, isActive])
+  useAnimatedHistogram(canvasRef, histogram, dimensions, isActive)
 
   return (
     <div

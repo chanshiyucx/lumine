@@ -2,6 +2,7 @@ import { GithubFill } from '@mingcute/react/github'
 import { PaperFill } from '@mingcute/react/paper'
 import { Suspense } from 'react'
 import { Logo } from '@/components/logo/logo'
+import { siteConfig } from '@/lib/site-config'
 import {
   HEADER_ICON_LINK_CLASS_NAME,
   PHOTO_COUNT_CLASS_NAME,
@@ -9,8 +10,8 @@ import {
 import { PhotoCount } from './photo-count'
 
 const EXTERNAL_LINKS = [
-  { href: 'https://github.com/chanshiyucx', label: 'GitHub', icon: GithubFill },
-  { href: 'https://shiyu.me/', label: 'Blog', icon: PaperFill },
+  { href: siteConfig.githubUrl, label: 'GitHub', icon: GithubFill },
+  { href: siteConfig.blogUrl, label: 'Blog', icon: PaperFill },
 ]
 
 export function HeaderLeft() {

@@ -40,11 +40,13 @@ interface UseMobileViewerInteractionsOptions {
   onDismiss: (snapshot: ViewerTransformSnapshot) => void
 }
 
+// A typical phone viewport stands in until the browser can be measured.
+const SERVER_VIEWPORT = { height: 844, width: 390 }
+
 function getViewport() {
-  return {
-    height: typeof window === 'undefined' ? 844 : window.innerHeight,
-    width: typeof window === 'undefined' ? 390 : window.innerWidth,
-  }
+  return typeof window === 'undefined'
+    ? SERVER_VIEWPORT
+    : { height: window.innerHeight, width: window.innerWidth }
 }
 
 export function useMobileViewerInteractions({

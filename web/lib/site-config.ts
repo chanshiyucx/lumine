@@ -5,6 +5,8 @@ export interface SiteConfig {
   author: string
   locale: string
   host: string
+  githubUrl: string
+  blogUrl: string
 }
 
 export const siteConfig = {
@@ -14,4 +16,6 @@ export const siteConfig = {
   author: 'Shiyu',
   locale: 'en',
   host: 'https://gallery.shiyu.me/',
+  githubUrl: 'https://github.com/chanshiyucx',
+  blogUrl: 'https://shiyu.me/',
 } satisfies SiteConfig

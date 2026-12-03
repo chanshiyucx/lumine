@@ -2,15 +2,13 @@
 
 import dynamic from 'next/dynamic'
 import { useEffect, useRef } from 'react'
+import type { GalleryHeaderLabel } from '@/components/header/lib/gallery-header-store'
 import { publishPhotoCount } from '@/components/header/lib/photo-count-store'
 import { useScrollElement } from '@/components/scroll-area/scroll-area'
 import { useViewerController } from '@/components/viewer/hooks/use-viewer-controller'
 import type { Photo } from '@/lib/photo'
 import type { PhotoScope } from '@/lib/route-paths'
-import {
-  useGalleryHeader,
-  type GalleryHeaderState,
-} from './hooks/use-gallery-header'
+import { useGalleryHeader } from './hooks/use-gallery-header'
 import { PhotoMasonry } from './photo-masonry'
 
 const Viewer = dynamic(() =>
@@ -23,7 +21,7 @@ const VIEWER_PRELOAD_FALLBACK_DELAY_MS = 1000
 interface PhotoGalleryProps {
   photos: readonly Photo[]
   initialPhotoSlug?: string
-  fixedHeaderDetail?: Required<GalleryHeaderState>
+  fixedHeaderDetail?: Required<GalleryHeaderLabel>
   scope?: PhotoScope
 }
 
@@ -41,7 +39,6 @@ export function PhotoGallery({
     galleryRef,
     scope,
   })
-  // A local const lets `isViewerMounted` narrow the state passed to <Viewer>.
   const viewerState = viewer.state
   const isViewerMounted = viewerState.phase !== 'closed'
   const hasFixedHeader = fixedHeaderDetail !== undefined

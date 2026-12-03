@@ -17,6 +17,7 @@ import {
 export interface InfoRowData {
   label: string
   value: string
+  fullWidth?: boolean
 }
 
 const EXPOSURE_MODE_LABELS: Record<string, string> = {
@@ -88,7 +89,7 @@ export function getCreativeLookRows(
   ] as const
 
   return [
-    { label: 'Look', value: look.name },
+    { label: 'Look', value: look.name, fullWidth: true },
     ...settings.flatMap(([label, value, signed]) =>
       value === undefined
         ? []

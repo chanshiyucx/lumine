@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react'
 import { cn } from '@/lib/style'
 import {
   getGalleryHeaderDetail,
+  getGalleryHeaderDetailOnServer,
   subscribeGalleryHeaderDetail,
 } from './lib/gallery-header-store'
 
@@ -11,7 +12,7 @@ export function HeaderCenter() {
   const detail = useSyncExternalStore(
     subscribeGalleryHeaderDetail,
     getGalleryHeaderDetail,
-    getGalleryHeaderDetail,
+    getGalleryHeaderDetailOnServer,
   )
 
   const isVisible = detail.showDate && Boolean(detail.date)

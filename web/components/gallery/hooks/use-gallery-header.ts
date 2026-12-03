@@ -1,19 +1,17 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { publishGalleryHeaderDetail } from '@/components/header/lib/gallery-header-store'
+import {
+  publishGalleryHeaderDetail,
+  type GalleryHeaderLabel,
+} from '@/components/header/lib/gallery-header-store'
 import type { Photo } from '@/lib/photo'
-
-export interface GalleryHeaderState {
-  date?: string
-  location?: string
-}
 
 const HEADER_SCROLL_THRESHOLD = 160
 
 export function useGalleryHeader(
   scrollElement: HTMLElement | null,
-  fixedHeaderDetail?: Required<GalleryHeaderState>,
+  fixedHeaderDetail?: Required<GalleryHeaderLabel>,
 ) {
-  const visibleHeaderRef = useRef<GalleryHeaderState>({})
+  const visibleHeaderRef = useRef<GalleryHeaderLabel>({})
   const hasFixedHeader = fixedHeaderDetail !== undefined
   const publishHeader = useCallback(() => {
     const { date, location } = fixedHeaderDetail ?? visibleHeaderRef.current

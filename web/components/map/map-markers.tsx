@@ -129,14 +129,17 @@ function MapItemMarker({
   )
 }
 
+// Marker data minus the fields MapMarkers consumes itself.
+type ClusterMarkerFields<T> = Omit<T, 'type' | 'key'>
+
 type MapClusterMarkerProps =
-  | (Omit<ExpandableClusterMarkerData<AlbumMapItem>, 'type' | 'key'> & {
+  | (ClusterMarkerFields<ExpandableClusterMarkerData<AlbumMapItem>> & {
       onExpand: () => void
     })
-  | (Omit<ExpandableClusterMarkerData<PhotoMapItem>, 'type' | 'key'> & {
+  | (ClusterMarkerFields<ExpandableClusterMarkerData<PhotoMapItem>> & {
       onExpand: () => void
     })
-  | (Omit<TerminalPhotoClusterMarkerData, 'type' | 'key'> & {
+  | (ClusterMarkerFields<TerminalPhotoClusterMarkerData> & {
       onPinnedChange: (pinned: boolean) => void
     })
 

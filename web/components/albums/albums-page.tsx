@@ -15,7 +15,6 @@ interface AlbumYear {
   entries: TimelineEntry[]
 }
 
-// Expects albums already sorted by date, as the catalog returns them.
 function groupAlbumsByYear(albums: readonly Album[]) {
   const years: AlbumYear[] = []
 
@@ -62,13 +61,11 @@ export async function AlbumsPage() {
             <ol>
               {entries.map(({ album, index }) => {
                 const isLeft = index % 2 === 0
-
                 return (
                   <li
                     key={album.key}
                     className="@container relative pl-12 [--marker-y:calc(min(20rem,100cqw)/3)] not-first:mt-16 md:grid md:grid-cols-[minmax(0,1fr)_8rem_minmax(0,1fr)] md:pl-0 md:[--marker-y:calc(min(18rem,(100cqw_-_8rem)/2)/3)] md:not-first:-mt-20"
                   >
-                    {/* --marker-y is the cover's vertical center: a 3:2 cover at most 20rem wide (18rem on desktop). */}
                     <span
                       aria-hidden="true"
                       className="border-muted bg-base absolute top-(--marker-y) left-2 z-10 size-3.5 -translate-1/2 rounded-full border-3 md:left-1/2"
@@ -78,12 +75,11 @@ export async function AlbumsPage() {
                       className={cn(
                         'bg-overlay absolute top-(--marker-y) left-4 h-px w-6 md:w-14',
                         isLeft
-                          ? 'md:right-[calc(50%+7px)] md:left-auto'
-                          : 'md:left-[calc(50%+7px)]',
+                          ? 'md:right-[calc(50%+(--spacing(1.75)))] md:left-auto'
+                          : 'md:left-[calc(50%+(--spacing(1.75)))]',
                       )}
                     />
                     {index === lastIndex && (
-                      // Hides the spine below the final marker.
                       <span
                         aria-hidden="true"
                         className="bg-base absolute top-(--marker-y) bottom-0 left-1.75 w-0.5 md:left-1/2 md:-ml-px"

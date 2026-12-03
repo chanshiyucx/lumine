@@ -16,6 +16,10 @@ function getMaskStop(step: number) {
 
 // Layers blur less the further down they sit, from `strength` to MIN_BLUR_RADIUS.
 function getBackdropFilter(strength: number, layerIndex: number) {
+  if (strength <= MIN_BLUR_RADIUS) {
+    return `blur(${strength}px)`
+  }
+
   const progress = layerIndex / (BLUR_LAYER_COUNT - 1)
   const blurRadius = strength * (MIN_BLUR_RADIUS / strength) ** progress
 

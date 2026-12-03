@@ -1,38 +1,21 @@
-interface GalleryHeaderDetail {
+import { createExternalStore } from '@/lib/external-store'
+
+export interface GalleryHeaderLabel {
   date?: string
   location?: string
+}
+
+interface GalleryHeaderDetail extends GalleryHeaderLabel {
   showDate: boolean
 }
 
-let currentGalleryHeaderDetail: GalleryHeaderDetail = {
-  showDate: false,
-}
-const galleryHeaderDetailListeners = new Set<() => void>()
-
-export function getGalleryHeaderDetail() {
-  return currentGalleryHeaderDetail
-}
-
-export function subscribeGalleryHeaderDetail(listener: () => void) {
-  galleryHeaderDetailListeners.add(listener)
-
-  return () => {
-    galleryHeaderDetailListeners.delete(listener)
-  }
-}
-
-export function publishGalleryHeaderDetail(detail: GalleryHeaderDetail) {
-  if (
-    currentGalleryHeaderDetail.date === detail.date &&
-    currentGalleryHeaderDetail.location === detail.location &&
-    currentGalleryHeaderDetail.showDate === detail.showDate
-  ) {
-    return
-  }
-
-  currentGalleryHeaderDetail = detail
-
-  galleryHeaderDetailListeners.forEach((listener) => {
-    listener()
-  })
-}
+export const {
+  get: getGalleryHeaderDetail,
+  getServer: getGalleryHeaderDetailOnServer,
+  subscribe: subscribeGalleryHeaderDetail,
+  set: publishGalleryHeaderDetail,
+} = createExternalStore<GalleryHeaderDetail>(
+  { showDate: false },
+  (a, b) =>
+    a.date === b.date && a.location === b.location && a.showDate === b.showDate,
+)

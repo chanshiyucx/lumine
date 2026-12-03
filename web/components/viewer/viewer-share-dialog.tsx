@@ -12,6 +12,7 @@ import { useId, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { ThumbHashImage } from '@/components/image/thumbhash-image'
 import { useDialogFocus } from '@/hooks/use-dialog-focus'
 import { useTimeout } from '@/hooks/use-timeout'
+import { OG_IMAGE_SIZE } from '@/lib/og/config'
 import type { Photo } from '@/lib/photo'
 import { getPhotoShareUrl } from '@/lib/photo/share'
 import { getPhotoOgPath } from '@/lib/route-paths'
@@ -26,6 +27,23 @@ interface ViewerShareDialogProps {
 }
 
 const COPY_STATUS_RESET_MS = 1000
+const SHARE_PREVIEW_ASPECT_RATIO = `${OG_IMAGE_SIZE.width} / ${OG_IMAGE_SIZE.height}`
+
+// Both parameters arrive already URI-encoded.
+const SOCIAL_SHARE_TARGETS = [
+  {
+    label: 'Twitter',
+    icon: TwitterFill,
+    getUrl: (url: string, text: string) =>
+      `https://twitter.com/intent/tweet?text=${text}&url=${url}`,
+  },
+  {
+    label: 'Telegram',
+    icon: TelegramFill,
+    getUrl: (url: string, text: string) =>
+      `https://t.me/share/url?url=${url}&text=${text}`,
+  },
+]
 
 type CopyStatus = 'idle' | 'copied' | 'failed'
 type DownloadTarget = 'original' | 'preview'
@@ -201,7 +219,7 @@ function SharePreview({ src, alt, thumbHash }: SharePreviewProps) {
       <p className="text-subtle text-xs font-medium">Share preview</p>
       <div
         className="bg-overlay/35 ring-text/5 relative w-full overflow-hidden rounded-lg ring-1"
-        style={{ aspectRatio: '1200 / 628' }}
+        style={{ aspectRatio: SHARE_PREVIEW_ASPECT_RATIO }}
       >
         {hasFailed ? (
           <div className="text-subtle absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs">
@@ -366,24 +384,16 @@ export function ViewerShareDialog({
               onClick={() => void handleNativeShare()}
             />
           )}
-          <ShareActionButton
-            icon={<TwitterFill className="size-4.5" aria-hidden="true" />}
-            label="Twitter"
-            onClick={() =>
-              handleSocialShare(
-                `https://twitter.com/intent/tweet?text=${encodedShareText}&url=${encodedShareUrl}`,
-              )
-            }
-          />
-          <ShareActionButton
-            icon={<TelegramFill className="size-4.5" aria-hidden="true" />}
-            label="Telegram"
-            onClick={() =>
-              handleSocialShare(
-                `https://t.me/share/url?url=${encodedShareUrl}&text=${encodedShareText}`,
-              )
-            }
-          />
+          {SOCIAL_SHARE_TARGETS.map(({ label, icon: Icon, getUrl }) => (
+            <ShareActionButton
+              key={label}
+              icon={<Icon className="size-4.5" aria-hidden="true" />}
+              label={label}
+              onClick={() =>
+                handleSocialShare(getUrl(encodedShareUrl, encodedShareText))
+              }
+            />
+          ))}
           <ShareActionButton
             icon={<Download2Line className="size-4.5" aria-hidden="true" />}
             label={downloads.original ? '…' : 'Original'}

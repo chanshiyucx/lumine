@@ -109,7 +109,7 @@ function ViewerInfoPanelContent({
             {creativeLookRows.map((row) => (
               <InfoRow
                 key={row.label}
-                className={row.label === 'Look' ? 'col-span-2' : 'gap-2'}
+                className={row.fullWidth ? 'col-span-2' : 'gap-2'}
                 label={row.label}
                 value={row.value}
               />
