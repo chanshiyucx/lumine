@@ -38,8 +38,8 @@ const CLUSTER_EXPAND_DURATION_MS = 700
 const ZOOM_STEP_DURATION_MS = 250
 
 export interface PhotoMapProps {
-  albumItems: AlbumMapItem[]
-  photos: PhotoMapItem[]
+  albumItems: readonly AlbumMapItem[]
+  photos: readonly PhotoMapItem[]
   photoId?: string
 }
 

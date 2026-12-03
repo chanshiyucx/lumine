@@ -57,7 +57,7 @@ export function useProgressivePhoto(photo: Photo, loadDelayMs: number) {
     ...getProgress(0, bytes),
     status: 'loading',
   }))
-  const objectUrlRef = useRef<string | null>(null)
+  const objectUrlRef = useRef<string>(null)
 
   useEffect(() => {
     const controller = new AbortController()

@@ -1,4 +1,4 @@
-const DOUBLE_TAP_DELAY = 300
+const DOUBLE_TAP_DELAY_MS = 300
 const DOUBLE_TAP_DISTANCE = 20
 const TAP_MOVE_TOLERANCE = 10
 
@@ -73,7 +73,7 @@ export class DoubleTapRecognizer {
 
     if (
       this.lastTap &&
-      time - this.lastTap.time <= DOUBLE_TAP_DELAY &&
+      time - this.lastTap.time <= DOUBLE_TAP_DELAY_MS &&
       getDistance(this.lastTap.point, point) <= DOUBLE_TAP_DISTANCE
     ) {
       this.lastTap = null

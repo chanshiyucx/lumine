@@ -10,9 +10,10 @@ import { useSwiperResize } from './hooks/use-swiper-resize'
 import { ProgressivePhoto } from './progressive-photo'
 
 const SLIDE_SPEED_MS = 300
+const PHOTO_SWITCH_LOAD_DELAY_MS = 150
 
 interface PhotoCarouselProps {
-  photos: Photo[]
+  photos: readonly Photo[]
   activeIndex: number
   concealedForSharedTransition: boolean
   isMobile: boolean
@@ -36,7 +37,7 @@ export function PhotoCarousel({
   onActiveIndexChange,
   onZoomStateChange,
 }: PhotoCarouselProps) {
-  const swiperRef = useRef<SwiperInstance | null>(null)
+  const swiperRef = useRef<SwiperInstance>(null)
   const [initialPhotoId] = useState(photos[activeIndex]?.id ?? null)
   const allowTouchMove = isInteractionEnabled && !isZoomed && !isSwipeDisabled
 
@@ -103,7 +104,9 @@ export function PhotoCarousel({
               photo={photo}
               isActive={isActive}
               isZoomEnabled={isZoomEnabled}
-              loadDelayMs={photo.id === initialPhotoId ? 0 : 150}
+              loadDelayMs={
+                photo.id === initialPhotoId ? 0 : PHOTO_SWITCH_LOAD_DELAY_MS
+              }
               shouldMountInteractiveImage={isInteractionEnabled}
               onZoomStateChange={isActive ? onZoomStateChange : undefined}
             />

@@ -12,7 +12,7 @@ import { VIEWER_MOTION } from './lib/viewer-motion'
 import type { ViewerPhase } from './lib/viewer-state'
 import { ThumbnailRail } from './thumbnail-rail'
 
-const NAVIGATION_BUTTON_CLASS =
+const NAVIGATION_BUTTON_CLASS_NAME =
   'circle-button pointer-events-auto absolute top-1/2 hidden -translate-y-1/2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 lg:inline-flex [@media(hover:none)]:hidden'
 
 const TOOLBAR_HIDDEN = { opacity: 0, y: -6 }
@@ -148,7 +148,7 @@ export function ViewerNavigation({
         <button
           type="button"
           disabled={!isInteractive}
-          className={cn(NAVIGATION_BUTTON_CLASS, 'left-4')}
+          className={cn(NAVIGATION_BUTTON_CLASS_NAME, 'left-4')}
           onClick={() => onSelect(activeIndex - 1)}
           aria-label="Previous photo"
         >
@@ -160,7 +160,7 @@ export function ViewerNavigation({
         <button
           type="button"
           disabled={!isInteractive}
-          className={cn(NAVIGATION_BUTTON_CLASS, 'right-4')}
+          className={cn(NAVIGATION_BUTTON_CLASS_NAME, 'right-4')}
           onClick={() => onSelect(activeIndex + 1)}
           aria-label="Next photo"
         >
@@ -178,7 +178,7 @@ interface ViewerThumbnailRailProps {
   onSelect: (index: number) => void
   opacity: number | MotionValue<number>
   phase: ViewerPhase
-  photos: Photo[]
+  photos: readonly Photo[]
 }
 
 export function ViewerThumbnailRail({

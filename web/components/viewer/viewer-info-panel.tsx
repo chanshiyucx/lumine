@@ -33,7 +33,7 @@ function InfoRow({ className, label, value }: InfoRowProps) {
 }
 
 interface InfoRowsProps {
-  rows: InfoRowData[]
+  rows: readonly InfoRowData[]
 }
 
 function InfoRows({ rows }: InfoRowsProps) {
@@ -72,8 +72,8 @@ interface ViewerInfoPanelProps {
   onClose: () => void
 }
 
-const DESKTOP_PANEL_WIDTH_CLASS = 'lg:w-80'
-const DESKTOP_PANEL_MOTION_CLASS =
+const DESKTOP_PANEL_WIDTH_CLASS_NAME = 'lg:w-80'
+const DESKTOP_PANEL_MOTION_CLASS_NAME =
   'motion-reduce:transition-none lg:transition-[width] lg:duration-200 lg:ease-out'
 
 interface ViewerInfoPanelContentProps {
@@ -169,8 +169,8 @@ export function ViewerInfoPanel({
       inert={!isInteractive}
       className={cn(
         'fixed inset-x-0 bottom-0 z-200 overflow-hidden pb-[env(safe-area-inset-bottom)] lg:relative lg:inset-auto lg:z-auto lg:h-full lg:shrink-0 lg:pb-0',
-        DESKTOP_PANEL_MOTION_CLASS,
-        isOpen ? DESKTOP_PANEL_WIDTH_CLASS : 'lg:w-0',
+        DESKTOP_PANEL_MOTION_CLASS_NAME,
+        isOpen ? DESKTOP_PANEL_WIDTH_CLASS_NAME : 'lg:w-0',
       )}
     >
       <m.div
@@ -187,7 +187,7 @@ export function ViewerInfoPanel({
         <m.div
           className={cn(
             'relative flex h-[min(max(68svh,22.5rem),calc(100svh-4.5rem))] min-h-0 flex-col overflow-hidden rounded-t-[28px] border-t border-white/5 shadow-[0_-8px_24px_rgb(0_0_0/0.08),inset_0_1px_0_rgb(255_255_255/0.03)] lg:h-full lg:rounded-none lg:border-t-0 lg:shadow-none',
-            DESKTOP_PANEL_WIDTH_CLASS,
+            DESKTOP_PANEL_WIDTH_CLASS_NAME,
           )}
           style={{
             backgroundColor: 'rgb(40 40 40 / 0.56)',
@@ -208,7 +208,7 @@ export function ViewerInfoPanel({
             </button>
           </div>
           <ScrollArea
-            ariaLabel="Photo information"
+            aria-label="Photo information"
             className="min-h-0 flex-1"
             scrollbarClassName="my-2"
             viewportClassName="viewer-info-scroll-mask overscroll-contain"

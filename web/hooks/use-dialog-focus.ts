@@ -37,7 +37,7 @@ export function useDialogFocus({
   onEscape,
   trapFocus,
 }: UseDialogFocusOptions) {
-  const restoreFrameRef = useRef<number | null>(null)
+  const restoreFrameRef = useRef<number>(null)
   const getLatestRestoreFocusElement = useEffectEvent(getRestoreFocusElement)
 
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {

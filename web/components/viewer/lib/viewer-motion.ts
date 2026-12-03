@@ -44,7 +44,7 @@ export const VIEWER_MOTION = {
     backdrop: { duration: 0.18, ease: 'easeOut' } satisfies Transition,
     panel: { type: 'spring', duration: 0.32, bounce: 0 } satisfies Transition,
   },
-  inspector: {
+  infoPanelSettle: {
     close: {
       type: 'spring',
       duration: 0.28,
@@ -56,7 +56,7 @@ export const VIEWER_MOTION = {
       bounce: 0,
     } satisfies Transition,
   },
-  sharedEntryHandoffDelay: 0.3,
+  sharedEntryHandoffDelayMs: 300,
   sharedEnter: {
     duration: 0.48,
     ease: VIEWER_OUT_EASE,

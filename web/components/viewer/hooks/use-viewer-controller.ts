@@ -30,7 +30,7 @@ let shouldFocusNextGallery = false
 interface UseViewerControllerOptions {
   galleryRef: RefObject<HTMLElement | null>
   initialPhotoSlug?: string
-  photos: Photo[]
+  photos: readonly Photo[]
   scope: PhotoScope
 }
 
@@ -66,10 +66,10 @@ export function useViewerController({
       : createDirectViewerState(initialIndex),
   )
   const stateRef = useRef(state)
-  const sessionIdRef = useRef<string | null>(null)
+  const sessionIdRef = useRef<string>(null)
   const baseUrlRef = useRef('/')
-  const exitUrlRef = useRef<string | null>(null)
-  const restoreFocusElementRef = useRef<HTMLElement | null>(null)
+  const exitUrlRef = useRef<string>(null)
+  const restoreFocusElementRef = useRef<HTMLElement>(null)
   const isPresentRef = useRef(false)
 
   const applyAction = (action: ViewerAction) => {

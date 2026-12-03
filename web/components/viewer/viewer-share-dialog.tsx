@@ -25,6 +25,8 @@ interface ViewerShareDialogProps {
   onClose: () => void
 }
 
+const COPY_STATUS_RESET_MS = 1000
+
 type CopyStatus = 'idle' | 'copied' | 'failed'
 type DownloadTarget = 'original' | 'preview'
 type PreviewStatus = 'loading' | 'ready' | 'error'
@@ -118,7 +120,7 @@ function useCopyLink(url: string) {
 
   const updateCopyStatus = (status: Exclude<CopyStatus, 'idle'>) => {
     setCopyStatus(status)
-    scheduleCopyStatusReset(() => setCopyStatus('idle'), 1000)
+    scheduleCopyStatusReset(() => setCopyStatus('idle'), COPY_STATUS_RESET_MS)
   }
 
   const copyLink = async () => {
@@ -234,7 +236,7 @@ export function ViewerShareDialog({
   returnFocusRef,
   onClose,
 }: ViewerShareDialogProps) {
-  const dialogRef = useRef<HTMLDivElement | null>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
   const [downloads, setDownloads] = useState({
     original: false,
     preview: false,

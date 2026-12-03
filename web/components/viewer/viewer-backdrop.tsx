@@ -22,10 +22,8 @@ export function ViewerBackdrop({
   revealOperationId,
   gestureOpacity,
 }: ViewerBackdropProps) {
-  const shouldReduceMotion = useReducedMotion()
-  const transition = shouldReduceMotion
-    ? { duration: 0 }
-    : VIEWER_MOTION.photoSwitch
+  const reduceMotion = useReducedMotion()
+  const transition = reduceMotion ? { duration: 0 } : VIEWER_MOTION.photoSwitch
   const isExiting = state.phase === 'exiting'
   const entryKey =
     state.phase === 'entering' ? state.operationId : revealOperationId

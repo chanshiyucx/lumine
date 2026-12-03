@@ -52,7 +52,7 @@ import { ViewerShareDialog } from './viewer-share-dialog'
 type ShareDialogState = 'closed' | 'open' | 'exiting'
 
 interface ViewerProps {
-  photos: Photo[]
+  photos: readonly Photo[]
   scope: PhotoScope
   state: MountedViewerState
   getRestoreFocusElement: () => HTMLElement | null
@@ -89,8 +89,8 @@ export function Viewer({
       state.entryMode === 'shared' ? 'hidden' : 'controls',
     ),
   )
-  const dialogRef = useRef<HTMLDivElement | null>(null)
-  const mediaStageRef = useRef<HTMLElement | null>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const mediaStageRef = useRef<HTMLElement>(null)
   const reportPresence = useEffectEvent(onPresenceChange)
 
   useLayoutEffect(() => {

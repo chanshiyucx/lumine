@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react'
 
-export function TablerAperture(props: SVGProps<SVGSVGElement>) {
+export function ApertureIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -21,7 +21,7 @@ export function TablerAperture(props: SVGProps<SVGSVGElement>) {
   )
 }
 
-export function FocalLength(props: SVGProps<SVGSVGElement>) {
+export function FocalLengthIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -44,7 +44,7 @@ export function FocalLength(props: SVGProps<SVGSVGElement>) {
   )
 }
 
-export function ShutterSpeed(props: SVGProps<SVGSVGElement>) {
+export function ShutterSpeedIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -61,7 +61,7 @@ export function ShutterSpeed(props: SVGProps<SVGSVGElement>) {
   )
 }
 
-export function CarbonIsoOutline(props: SVGProps<SVGSVGElement>) {
+export function IsoIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

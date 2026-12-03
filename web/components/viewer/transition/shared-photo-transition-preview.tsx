@@ -88,7 +88,7 @@ export function SharedPhotoTransitionPreview({
   const reduceMotion = useReducedMotion()
   const isPresent = useIsPresent()
   const [frames, setFrames] = useState<TransitionFrames | null>(null)
-  const completedOperationRef = useRef<number | null>(null)
+  const completedOperationRef = useRef<number>(null)
   const completedPresenceExitRef = useRef(false)
 
   const completeWithoutFrames = useEffectEvent(() => {
@@ -165,7 +165,7 @@ export function SharedPhotoTransitionPreview({
 
     const timer = window.setTimeout(
       () => handoffFromEffect(operationId),
-      VIEWER_MOTION.sharedEntryHandoffDelay * 1000,
+      VIEWER_MOTION.sharedEntryHandoffDelayMs,
     )
 
     return () => window.clearTimeout(timer)

@@ -56,11 +56,11 @@ export function useZoomableImage({
   src,
   width,
 }: UseZoomableImageOptions) {
-  const containerRef = useRef<HTMLDivElement | null>(null)
-  const transformRef = useRef<ReactZoomPanPinchRef | null>(null)
-  const imageRef = useRef<HTMLImageElement | null>(null)
-  const imageLayoutRef = useRef<ImageLayout | null>(null)
-  const lastNotifiedPixelScaleRef = useRef<number | null>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const transformRef = useRef<ReactZoomPanPinchRef>(null)
+  const imageRef = useRef<HTMLImageElement>(null)
+  const imageLayoutRef = useRef<ImageLayout>(null)
+  const lastNotifiedPixelScaleRef = useRef<number>(null)
   const lastZoomedStateRef = useRef(false)
   const [doubleTapRecognizer] = useState(() => new DoubleTapRecognizer())
   const [effectiveMaxScale, setEffectiveMaxScale] = useState(MAX_SCALE)

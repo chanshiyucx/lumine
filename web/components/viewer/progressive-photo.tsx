@@ -20,7 +20,7 @@ interface ProgressivePhotoProps {
 
 type ActiveProgressivePhotoProps = Omit<ProgressivePhotoProps, 'isActive'>
 
-const SCALE_INDICATOR_DURATION = 1000
+const SCALE_INDICATOR_DURATION_MS = 1000
 
 function formatScaleLabel(scale: number) {
   return `${scale < 1 ? scale.toFixed(2) : scale.toFixed(1)}x`
@@ -87,7 +87,7 @@ function ActiveProgressivePhoto({
     setShowScaleIndicator(true)
     scheduleScaleIndicatorHide(
       () => setShowScaleIndicator(false),
-      SCALE_INDICATOR_DURATION,
+      SCALE_INDICATOR_DURATION_MS,
     )
   }
 

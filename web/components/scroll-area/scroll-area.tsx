@@ -9,7 +9,7 @@ const ScrollElementContext = createContext<HTMLElement | null>(null)
 const NATIVE_PAGE_SCROLL_QUERY = '(hover: none) and (pointer: coarse)'
 
 interface ScrollAreaProps {
-  ariaLabel?: string
+  'aria-label'?: string
   children: ReactNode
   className?: string
   scrollbarClassName?: string
@@ -26,7 +26,7 @@ export function useScrollElement() {
 }
 
 function RadixScrollArea({
-  ariaLabel,
+  'aria-label': ariaLabel,
   children,
   className,
   nativePageScroll = false,

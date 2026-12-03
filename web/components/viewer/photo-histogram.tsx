@@ -27,12 +27,12 @@ interface PhotoHistogramProps {
 }
 
 export function PhotoHistogram({ isActive, photo }: PhotoHistogramProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null)
-  const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const previousHistogramRef = useRef<HistogramBins | null>(null)
-  const currentVisualHistogramRef = useRef<HistogramBins | null>(null)
-  const animationStartHistogramRef = useRef<HistogramBins | null>(null)
-  const interpolationBufferRef = useRef<HistogramBins | null>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const previousHistogramRef = useRef<HistogramBins>(null)
+  const currentVisualHistogramRef = useRef<HistogramBins>(null)
+  const animationStartHistogramRef = useRef<HistogramBins>(null)
+  const interpolationBufferRef = useRef<HistogramBins>(null)
   const [displayedHistogram, setDisplayedHistogram] =
     useState<DisplayedHistogram | null>(() => {
       const key = photo.thumbnail.url
@@ -180,7 +180,7 @@ export function PhotoHistogram({ isActive, photo }: PhotoHistogramProps) {
         elapsedMs >= HISTOGRAM_ANIMATION_DURATION_MS
 
       if (!isCompleted) {
-        frame = requestAnimationFrame(animate)
+        frame = window.requestAnimationFrame(animate)
       } else {
         renderHistogram(histogram)
         previousHistogramRef.current = histogram
@@ -188,9 +188,9 @@ export function PhotoHistogram({ isActive, photo }: PhotoHistogramProps) {
       }
     }
 
-    let frame = requestAnimationFrame(animate)
+    let frame = window.requestAnimationFrame(animate)
 
-    return () => cancelAnimationFrame(frame)
+    return () => window.cancelAnimationFrame(frame)
   }, [dimensions, histogram, isActive])
 
   return (

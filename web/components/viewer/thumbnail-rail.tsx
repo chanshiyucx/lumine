@@ -19,11 +19,12 @@ import { cn } from '@/lib/style'
 const MOBILE_THUMBNAIL_HEIGHT = 48
 const DESKTOP_THUMBNAIL_HEIGHT = 64
 const THUMBNAIL_OVERSCAN = 6
-const HOVER_PREVIEW_OPEN_DELAY = 100
+const HOVER_PREVIEW_OPEN_DELAY_MS = 100
 const HOVER_PREVIEW_PADDING = 12
 const HOVER_PREVIEW_MAX_WIDTH = 460
 const HOVER_PREVIEW_MIN_HEIGHT = 180
 const HOVER_PREVIEW_MAX_HEIGHT = 240
+const FINE_HOVER_QUERY = '(hover: hover) and (pointer: fine)'
 
 interface HoverPreviewState {
   index: number
@@ -33,7 +34,7 @@ interface HoverPreviewState {
 }
 
 interface ThumbnailRailProps {
-  photos: Photo[]
+  photos: readonly Photo[]
   activeIndex: number
   onSelect: (index: number) => void
 }
@@ -147,10 +148,7 @@ export const ThumbnailRail = memo(function ThumbnailRail({
   }, [activeIndex, photos.length, reduceMotion, virtualizer])
 
   const scheduleHoverPreview = (index: number, button: HTMLButtonElement) => {
-    if (
-      isMobile ||
-      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
-    ) {
+    if (isMobile || !window.matchMedia(FINE_HOVER_QUERY).matches) {
       return
     }
 
@@ -176,7 +174,7 @@ export const ThumbnailRail = memo(function ThumbnailRail({
       )
 
       setHoverPreview({ index, ...layout })
-    }, HOVER_PREVIEW_OPEN_DELAY)
+    }, HOVER_PREVIEW_OPEN_DELAY_MS)
   }
 
   const clearHoverPreview = () => {
@@ -199,7 +197,7 @@ export const ThumbnailRail = memo(function ThumbnailRail({
       ref={railShellRef}
       className="bg-surface relative h-[calc(3rem+env(safe-area-inset-bottom))] w-full shrink-0 pb-[env(safe-area-inset-bottom)] lg:h-16 lg:pb-0"
     >
-      {hoverPreview && hoverPreviewPhoto ? (
+      {hoverPreview && hoverPreviewPhoto && (
         <div
           className="bg-base motion-safe:animate-preview-enter pointer-events-none absolute bottom-full z-100 hidden origin-bottom overflow-hidden lg:block"
           style={{
@@ -210,7 +208,7 @@ export const ThumbnailRail = memo(function ThumbnailRail({
         >
           <ThumbnailImage photo={hoverPreviewPhoto} loading="eager" />
         </div>
-      ) : null}
+      )}
 
       <div
         ref={railViewportRef}
@@ -241,7 +239,7 @@ export const ThumbnailRail = memo(function ThumbnailRail({
                 type="button"
                 tabIndex={-1}
                 className={cn(
-                  'transition-filter absolute top-0 cursor-pointer appearance-none overflow-hidden duration-300 ease-out motion-reduce:transition-none',
+                  'absolute top-0 cursor-pointer appearance-none overflow-hidden transition-[filter] duration-300 ease-out motion-reduce:transition-none',
                   !isActive && 'grayscale lg:hover:grayscale-0',
                 )}
                 style={{
@@ -255,7 +253,7 @@ export const ThumbnailRail = memo(function ThumbnailRail({
                 }
                 onMouseLeave={clearHoverPreview}
                 aria-label={`Open ${photo.title}`}
-                aria-current={isActive}
+                aria-current={isActive ? 'true' : undefined}
               >
                 <ThumbnailImage photo={photo} fit="contain" />
               </button>

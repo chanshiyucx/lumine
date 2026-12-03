@@ -13,24 +13,24 @@ import {
   getDismissDragX,
   getDismissPresentation,
   getDismissThrowTarget,
-  getInspectorPresentation,
-  getInspectorSettleVelocity,
+  getInfoPanelPresentation,
+  getInfoPanelSettleVelocity,
   getMobileGestureMetrics,
   shouldDismissViewer,
-  shouldOpenInspector,
+  shouldOpenInfoPanel,
 } from '../lib/mobile-viewer-gesture'
 import { VIEWER_MOTION } from '../lib/viewer-motion'
 import type { ViewerTransformSnapshot } from '../transition/viewer-frame'
 
-const INSPECTOR_PRESENT_EPSILON = 0.02
+const INFO_PANEL_PRESENT_EPSILON = 0.02
 
 type MobileStageActivity = 'idle' | 'vertical' | 'dismissing'
 type MobileInteractionMode = 'interactive' | 'suspended' | 'exiting'
 
 interface GestureMemo {
   ignore: boolean
-  initialInspectorProgress: number
-  startedWithInspectorOpen: boolean
+  initialInfoPanelProgress: number
+  startedWithInfoPanelOpen: boolean
 }
 
 interface UseMobileViewerInteractionsOptions {
@@ -54,17 +54,17 @@ export function useMobileViewerInteractions({
   onDismiss,
 }: UseMobileViewerInteractionsOptions) {
   const [viewport, setViewport] = useState(getViewport)
-  const [infoOpen, setInfoOpen] = useState(false)
+  const [isInfoPanelOpen, setIsInfoPanelOpen] = useState(false)
   const [activity, setActivity] = useState<MobileStageActivity>('idle')
-  const [isInspectorPresent, setIsInspectorPresent] = useState(false)
+  const [isInfoPanelPresent, setIsInfoPanelPresent] = useState(false)
   const dismissX = useMotionValue(0)
   const dismissY = useMotionValue(0)
-  const inspectorProgress = useMotionValue(0)
+  const infoPanelProgress = useMotionValue(0)
   const activityRef = useRef<MobileStageActivity>('idle')
   const animationIdRef = useRef(0)
-  const cancelDragRef = useRef<(() => void) | null>(null)
+  const cancelDragRef = useRef<() => void>(null)
   const ignoreTouchDragRef = useRef(false)
-  const inspectorPresentRef = useRef(false)
+  const infoPanelPresentRef = useRef(false)
   const optionsRef = useRef({ activeIndex, mode, isZoomed, onDismiss })
   const metrics = getMobileGestureMetrics(viewport.height)
 
@@ -76,26 +76,26 @@ export function useMobileViewerInteractions({
   // Keep React updates at visibility boundaries instead of every animation frame.
   useEffect(
     () =>
-      inspectorProgress.on('change', (progress) => {
-        const present = progress > INSPECTOR_PRESENT_EPSILON
-        if (present === inspectorPresentRef.current) {
+      infoPanelProgress.on('change', (progress) => {
+        const present = progress > INFO_PANEL_PRESENT_EPSILON
+        if (present === infoPanelPresentRef.current) {
           return
         }
 
-        inspectorPresentRef.current = present
-        setIsInspectorPresent(present)
+        infoPanelPresentRef.current = present
+        setIsInfoPanelPresent(present)
       }),
-    [inspectorProgress],
+    [infoPanelProgress],
   )
 
   const stopAnimations = () => {
     animationIdRef.current += 1
     dismissX.stop()
     dismissY.stop()
-    inspectorProgress.stop()
+    infoPanelProgress.stop()
   }
 
-  const settleInspector = (open: boolean, velocity = 0) => {
+  const settleInfoPanel = (open: boolean, velocity = 0) => {
     if (
       optionsRef.current.mode !== 'interactive' ||
       (open && optionsRef.current.isZoomed)
@@ -104,14 +104,14 @@ export function useMobileViewerInteractions({
     }
 
     stopAnimations()
-    setInfoOpen(open)
+    setIsInfoPanelOpen(open)
     updateActivity('idle')
 
     const progress = open ? 1 : 0
-    const settleVelocity = getInspectorSettleVelocity(open, velocity)
-    if (inspectorProgress.get() !== progress || settleVelocity !== 0) {
-      animate(inspectorProgress, progress, {
-        ...VIEWER_MOTION.inspector[open ? 'open' : 'close'],
+    const settleVelocity = getInfoPanelSettleVelocity(open, velocity)
+    if (infoPanelProgress.get() !== progress || settleVelocity !== 0) {
+      animate(infoPanelProgress, progress, {
+        ...VIEWER_MOTION.infoPanelSettle[open ? 'open' : 'close'],
         velocity: settleVelocity,
       })
     }
@@ -138,7 +138,7 @@ export function useMobileViewerInteractions({
     if (optionsRef.current.mode !== 'exiting') {
       dismissX.jump(0)
       dismissY.jump(0)
-      inspectorProgress.jump(infoOpen ? 1 : 0)
+      infoPanelProgress.jump(isInfoPanelOpen ? 1 : 0)
     }
   }
 
@@ -158,9 +158,12 @@ export function useMobileViewerInteractions({
     // Switching photos can remove the touch target before its final touchend.
     if (photoChanged || mode !== 'interactive') {
       resetInteraction()
-    } else if (isZoomed && (infoOpen || activityRef.current === 'vertical')) {
+    } else if (
+      isZoomed &&
+      (isInfoPanelOpen || activityRef.current === 'vertical')
+    ) {
       cancelCurrentGesture()
-      settleInspector(false)
+      settleInfoPanel(false)
     }
   })
 
@@ -249,9 +252,10 @@ export function useMobileViewerInteractions({
       const ignoreTouchDrag = 'touches' in event && ignoreTouchDragRef.current
       const gesture: GestureMemo = memo ?? {
         ignore: ignoreTouchDrag,
-        initialInspectorProgress: inspectorProgress.get(),
-        startedWithInspectorOpen:
-          infoOpen || inspectorProgress.get() > INSPECTOR_PRESENT_EPSILON,
+        initialInfoPanelProgress: infoPanelProgress.get(),
+        startedWithInfoPanelOpen:
+          isInfoPanelOpen ||
+          infoPanelProgress.get() > INFO_PANEL_PRESENT_EPSILON,
       }
       cancelDragRef.current = last ? null : cancel
 
@@ -262,7 +266,7 @@ export function useMobileViewerInteractions({
       ) {
         gesture.ignore = true
         if (activityRef.current === 'vertical') {
-          settleInspector(infoOpen)
+          settleInfoPanel(isInfoPanelOpen)
         }
         return gesture
       }
@@ -296,11 +300,11 @@ export function useMobileViewerInteractions({
           stopAnimations()
           updateActivity('vertical')
         }
-        if (gesture.startedWithInspectorOpen || movementY < 0) {
-          inspectorProgress.set(
+        if (gesture.startedWithInfoPanelOpen || movementY < 0) {
+          infoPanelProgress.set(
             clamp(
-              gesture.initialInspectorProgress -
-                movementY / metrics.inspectorTravel,
+              gesture.initialInfoPanelProgress -
+                movementY / metrics.infoPanelTravel,
               0,
               1,
             ),
@@ -308,7 +312,7 @@ export function useMobileViewerInteractions({
           dismissX.set(0)
           dismissY.set(0)
         } else {
-          inspectorProgress.set(0)
+          infoPanelProgress.set(0)
           dismissY.set(movementY)
           dismissX.set(
             getDismissDragX(
@@ -323,13 +327,13 @@ export function useMobileViewerInteractions({
 
       if (last) {
         if (
-          gesture.startedWithInspectorOpen ||
-          inspectorProgress.get() > INSPECTOR_PRESENT_EPSILON
+          gesture.startedWithInfoPanelOpen ||
+          infoPanelProgress.get() > INFO_PANEL_PRESENT_EPSILON
         ) {
-          settleInspector(
-            shouldOpenInspector({
+          settleInfoPanel(
+            shouldOpenInfoPanel({
               directionY,
-              progress: inspectorProgress.get(),
+              progress: infoPanelProgress.get(),
               velocityY,
             }),
             -directionY * velocityY,
@@ -344,7 +348,7 @@ export function useMobileViewerInteractions({
         ) {
           dismissWithThrow(directionX, velocityX, velocityY)
         } else {
-          settleInspector(false)
+          settleInfoPanel(false)
         }
       }
 
@@ -372,7 +376,7 @@ export function useMobileViewerInteractions({
     } else if (!ignoreTouchDragRef.current) {
       cancelCurrentGesture()
       if (activityRef.current === 'vertical') {
-        settleInspector(infoOpen)
+        settleInfoPanel(isInfoPanelOpen)
       }
     }
   }
@@ -390,22 +394,22 @@ export function useMobileViewerInteractions({
       viewport.width,
     ),
   )
-  const inspectorPresentation = useTransform(() =>
-    getInspectorPresentation(inspectorProgress.get()),
+  const infoPanelPresentation = useTransform(() =>
+    getInfoPanelPresentation(infoPanelProgress.get()),
   )
   const viewerScale = useTransform(
     () =>
       dismissPresentation.get().scale -
-      inspectorPresentation.get().scaleReduction,
+      infoPanelPresentation.get().scaleReduction,
   )
   const viewerY = useTransform(
-    () => dismissY.get() - inspectorPresentation.get().stageLift,
+    () => dismissY.get() - infoPanelPresentation.get().stageLift,
   )
   const viewerRotate = useTransform(() => dismissPresentation.get().rotate)
   const viewerBorderRadius = useTransform(
     () =>
       dismissPresentation.get().borderRadius +
-      inspectorPresentation.get().borderRadius,
+      infoPanelPresentation.get().borderRadius,
   )
   const backdropOpacity = useTransform(
     () => dismissPresentation.get().backdropOpacity,
@@ -413,16 +417,16 @@ export function useMobileViewerInteractions({
   const chromeOpacity = useTransform(
     () =>
       dismissPresentation.get().chromeOpacity *
-      inspectorPresentation.get().chromeOpacity,
+      infoPanelPresentation.get().chromeOpacity,
   )
   const railOpacity = useTransform(
     () =>
       dismissPresentation.get().chromeOpacity *
-      inspectorPresentation.get().railOpacity,
+      infoPanelPresentation.get().railOpacity,
   )
-  const infoPanelY = useTransform(() => inspectorPresentation.get().panelY)
+  const infoPanelY = useTransform(() => infoPanelPresentation.get().panelY)
   const infoPanelOpacity = useTransform(
-    () => inspectorPresentation.get().panelOpacity,
+    () => infoPanelPresentation.get().panelOpacity,
   )
 
   // Reset after derived MotionValues have re-subscribed in their layout effects.
@@ -430,27 +434,27 @@ export function useMobileViewerInteractions({
     syncOptions()
   }, [activeIndex, mode, isZoomed, onDismiss])
 
-  const isInspectorInputDisabled =
+  const isInfoPanelInputDisabled =
     activity === 'vertical' || activity === 'dismissing' || isZoomed
   const isStageBlocked =
     mode !== 'interactive' ||
     activity !== 'idle' ||
-    infoOpen ||
-    isInspectorPresent
+    isInfoPanelOpen ||
+    isInfoPanelPresent
 
   return {
     backdropOpacity,
     bindStage,
     chromeOpacity,
     dismissX,
-    infoOpen,
-    isInspectorPresent,
-    isInspectorInputDisabled,
+    isInfoPanelOpen,
+    isInfoPanelPresent,
+    isInfoPanelInputDisabled,
     isStageBlocked,
     infoPanelOpacity,
     infoPanelY,
     railOpacity,
-    settleInspector,
+    settleInfoPanel,
     viewerBorderRadius,
     viewerRotate,
     viewerScale,

@@ -4,6 +4,9 @@ import type { MapCover } from '@/lib/map-types'
 import { cn } from '@/lib/style'
 import { MapCoverLink } from './map-cover-link'
 
+const MORE_TILE_CLASS_NAME =
+  'bg-overlay grid aspect-square place-content-center rounded-lg text-center'
+
 interface MapPreviewEntry {
   key: string
   label: string
@@ -13,7 +16,7 @@ interface MapPreviewEntry {
 }
 
 interface MapPreviewGridProps {
-  entries: MapPreviewEntry[]
+  entries: readonly MapPreviewEntry[]
   count: number
   moreHref?: string
 }
@@ -38,8 +41,6 @@ export function MapPreviewGrid({
       </p>
     </>
   )
-  const moreClassName =
-    'bg-overlay grid aspect-square place-content-center rounded-lg text-center'
 
   return (
     <div className="grid grid-cols-3 gap-2">
@@ -60,7 +61,7 @@ export function MapPreviewGrid({
             target="_blank"
             rel="noopener noreferrer"
             className={cn(
-              moreClassName,
+              MORE_TILE_CLASS_NAME,
               'group/more hover:bg-text/10 focus-visible:bg-text/10 transition-colors',
             )}
             aria-label={`Open album with ${remainingCount} more photos in a new tab`}
@@ -68,7 +69,7 @@ export function MapPreviewGrid({
             {moreContent}
           </Link>
         ) : (
-          <div className={moreClassName}>{moreContent}</div>
+          <div className={MORE_TILE_CLASS_NAME}>{moreContent}</div>
         ))}
     </div>
   )

@@ -4,11 +4,11 @@ export function getMobileGestureMetrics(viewportHeight: number) {
   return {
     dismissThreshold: clamp(viewportHeight * 0.18, 120, 180),
     dismissTravel: viewportHeight + 160,
-    inspectorTravel: clamp(viewportHeight * 0.28, 180, 280),
+    infoPanelTravel: clamp(viewportHeight * 0.28, 180, 280),
   }
 }
 
-export function shouldOpenInspector({
+export function shouldOpenInfoPanel({
   directionY,
   progress,
   velocityY,
@@ -20,13 +20,13 @@ export function shouldOpenInspector({
   return progress > 0.42 || (directionY < 0 && velocityY > 0.2)
 }
 
-export function getInspectorSettleVelocity(open: boolean, velocity: number) {
+export function getInfoPanelSettleVelocity(open: boolean, velocity: number) {
   const clampedVelocity = clamp(velocity, -2.2, 2.2)
 
   return open ? Math.max(clampedVelocity, 0) : Math.min(clampedVelocity, 0)
 }
 
-export function getInspectorPresentation(progress: number) {
+export function getInfoPanelPresentation(progress: number) {
   const hiddenProgress = 1 - progress
 
   return {

@@ -36,7 +36,7 @@ interface MeasuredMasonryLayout extends MasonryLayout {
 }
 
 interface PhotoMasonryProps {
-  photos: Photo[]
+  photos: readonly Photo[]
   onPhotoOpen: (index: number, triggerElement: HTMLElement) => void
   onVisiblePhotoChange?: (photo: Photo | undefined) => void
 }

@@ -21,7 +21,7 @@ const preloadViewer = () => import('@/components/viewer/viewer').catch(() => {})
 const VIEWER_PRELOAD_FALLBACK_DELAY_MS = 1000
 
 interface PhotoGalleryProps {
-  photos: Photo[]
+  photos: readonly Photo[]
   initialPhotoSlug?: string
   fixedHeaderDetail?: Required<GalleryHeaderState>
   scope?: PhotoScope

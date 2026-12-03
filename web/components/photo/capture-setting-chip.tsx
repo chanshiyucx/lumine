@@ -1,9 +1,9 @@
 import type { ComponentType, SVGProps } from 'react'
 import {
-  CarbonIsoOutline,
-  FocalLength,
-  ShutterSpeed,
-  TablerAperture,
+  ApertureIcon,
+  FocalLengthIcon,
+  IsoIcon,
+  ShutterSpeedIcon,
 } from '@/components/icons/capture-icons'
 import type { CaptureSetting } from '@/lib/photo/capture-settings'
 import { cn } from '@/lib/style'
@@ -12,10 +12,10 @@ const CAPTURE_SETTING_ICONS: Record<
   CaptureSetting['key'],
   ComponentType<SVGProps<SVGSVGElement>>
 > = {
-  focal: FocalLength,
-  aperture: TablerAperture,
-  shutter: ShutterSpeed,
-  iso: CarbonIsoOutline,
+  focal: FocalLengthIcon,
+  aperture: ApertureIcon,
+  shutter: ShutterSpeedIcon,
+  iso: IsoIcon,
 }
 
 interface CaptureSettingChipProps {

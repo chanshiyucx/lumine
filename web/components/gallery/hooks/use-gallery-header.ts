@@ -22,7 +22,7 @@ export function useGalleryHeader(
       date,
       location,
       showDate:
-        !!date &&
+        Boolean(date) &&
         (hasFixedHeader ||
           (scrollElement?.scrollTop ?? 0) > HEADER_SCROLL_THRESHOLD),
     })
