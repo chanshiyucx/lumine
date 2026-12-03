@@ -26,7 +26,6 @@ function getFocusableElements(container: HTMLElement) {
 interface UseDialogFocusOptions {
   dialogRef: RefObject<HTMLElement | null>
   getRestoreFocusElement: () => HTMLElement | null
-  /** Called on Escape, whether or not focus is trapped. */
   onEscape?: () => void
   trapFocus: boolean
 }
@@ -38,9 +37,14 @@ export function useDialogFocus({
   trapFocus,
 }: UseDialogFocusOptions) {
   const restoreFrameRef = useRef<number>(null)
+  const restoreWithoutRingRef = useRef(false)
   const getLatestRestoreFocusElement = useEffectEvent(getRestoreFocusElement)
 
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key === 'Tab') {
+      restoreWithoutRingRef.current = false
+    }
+
     if (event.defaultPrevented) {
       return
     }
@@ -96,6 +100,12 @@ export function useDialogFocus({
       restoreFrameRef.current = null
     }
 
+    const opener = document.activeElement
+    restoreWithoutRingRef.current =
+      opener !== null &&
+      opener !== document.body &&
+      !opener.matches(':focus-visible')
+
     const focusFrame = window.requestAnimationFrame(() => {
       dialogRef.current?.focus({ preventScroll: true })
     })
@@ -109,7 +119,10 @@ export function useDialogFocus({
         restoreFrameRef.current = null
         const target = getLatestRestoreFocusElement()
         if (target?.isConnected && !target.closest('[inert]')) {
-          target.focus({ preventScroll: true })
+          target.focus({
+            focusVisible: restoreWithoutRingRef.current ? false : undefined,
+            preventScroll: true,
+          })
         }
       })
     }
