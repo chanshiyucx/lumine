@@ -107,7 +107,15 @@ python3 -m http.server 8080 --directory /absolute/path/to/lumine-output/public
 
 Your manifest should now be available at [http://localhost:8080/manifest.json](http://localhost:8080/manifest.json).
 
-For production, publish `public/` to any static host or object storage service. The `private/` tree must never be publicly readable; serve it only through an authenticated layer such as the [private media Worker](worker/README.md). Keep `state.json` locally for future pipeline runs; it lists every source file, including private ones. `MEDIA_BASE_URL` must point to the published `public/` directory, for example `https://cloud.example.com/public/`.
+For production, set `MEDIA_BASE_URL` to the published `public/` directory, for example `https://cloud.example.com/public/`. Keep `state.json` local. It lists every source file, including private ones.
+
+### Private photos on R2
+
+Keep `public/` and `private/` in the same bucket. **Before uploading private files**, disable the R2 development URL and enforce a WAF allowlist on every public bucket domain. Block all paths outside `/public/`. Verify that the public domain denies `/private/manifest.json` and private images. A signed URL cannot protect an object accessible through another public endpoint.
+
+Set the six private-mode variables in [web/.env.example](web/.env.example) before building. Use dedicated **Object Read Only** S3 credentials scoped to this bucket. Allow cross-origin GETs from the gallery origin in the bucket CORS policy. Next.js checks the session and reads the private manifest server-side. The browser loads originals and thumbnails directly from R2 using signed GET URLs. Anyone with a complete URL can reuse it until the original three-day session expires, even after a password change. Private images bypass the public CDN.
+
+See the [deployment checklist](docs/web/059-隐私照片方案.md#7-r2-访问与跨域配置). Run `node --test tests/private-r2.test.mjs` from `web/` to test signing without credentials.
 
 > **Caching and updated photos.** The production media host serves images with `Cache-Control: max-age=31536000` (one year). Image URLs are derived from the source path and carry no content version, so when a source photo changes, the pipeline overwrites the files at the same URL. Visitors who already viewed the old image may keep seeing it from their browser cache for up to a year; purging the CDN only refreshes the edge, not browsers. This risk is accepted because photos are rarely re-exported. If you need a changed photo to show up reliably, rename the source file (which produces a new URL), or switch to versioned URLs as described in [the Viewer evaluation](docs/web/053-Viewer性能与代码规范优化评估.md#41-p0让一年缓存和同路径更新一致). Do not cache `manifest.json` for long; the frontend revalidates it every 30 seconds.
 

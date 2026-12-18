@@ -9,6 +9,7 @@ const SESSION_SECONDS = 3 * 24 * 60 * 60
 const SESSION_PATTERN = /^(\d{1,12})\.([\w-]{43})$/
 
 export interface PrivateSession {
+  issuedAt: number
   /** Unix seconds; private asset links are signed until then. */
   expiresAt: number
 }
@@ -52,7 +53,9 @@ export async function getPrivateSession(
   const actual = Buffer.from(signature)
   const expected = Buffer.from(signSession(config, expiresAt))
 
-  return timingSafeEqual(actual, expected) ? { expiresAt } : null
+  return timingSafeEqual(actual, expected)
+    ? { issuedAt: expiresAt - SESSION_SECONDS, expiresAt }
+    : null
 }
 
 /** Starts a fixed three-day session; revisiting does not extend it. */

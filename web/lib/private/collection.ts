@@ -1,45 +1,39 @@
 import 'server-only'
-import { createHmac } from 'node:crypto'
 import { getAlbumMapLocations } from '@/lib/album/locations'
 import { fetchPhotoManifest, toPhotoCollection } from '@/lib/photo/collection'
 import type { PrivateConfig } from './config'
+import { privateMedia } from './r2'
 import type { PrivateSession } from './session'
 
 export async function getPrivatePhotoCollection(
   config: PrivateConfig,
   session: PrivateSession,
 ) {
+  const media = privateMedia(config, session)
+  const request = await media.manifestRequest()
   const [manifest, locations] = await Promise.all([
-    fetchPhotoManifest(
-      new URL('/manifest.json', config.mediaOrigin).toString(),
-      {
-        cache: 'no-store',
-        headers: { Authorization: `Bearer ${config.manifestToken}` },
-      },
-    ),
+    fetchPhotoManifest(request.url, {
+      headers: request.headers,
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.timeout(10_000),
+    }),
     getAlbumMapLocations(),
   ])
 
-  return toPhotoCollection(manifest, locations, (pathname) =>
-    signPrivateAssetUrl(config, pathname, session.expiresAt),
-  )
-}
-
-// Links stay valid, and browser-cacheable, until the session ends.
-// The signature format must match worker/src/index.ts.
-function signPrivateAssetUrl(
-  config: PrivateConfig,
-  pathname: string,
-  expiresAt: number,
-) {
-  const assetPath = pathname.replace(/^\/+/, '')
-  const url = new URL(`/${assetPath}`, config.mediaOrigin)
-  const sig = createHmac('sha256', config.signingSecret)
-    .update(`${expiresAt}:${assetPath}`)
-    .digest('base64url')
-
-  url.searchParams.set('exp', String(expiresAt))
-  url.searchParams.set('sig', sig)
-
-  return url.toString()
+  // Bound concurrent Web Crypto operations for large albums. Keep the original
+  // manifest paths for photo IDs, album keys and filenames.
+  const urls = new Map<string, string>()
+  const batchSize = 32
+  for (let i = 0; i < manifest.photos.length; i += batchSize) {
+    const batch = manifest.photos.slice(i, i + batchSize)
+    await Promise.all(
+      batch.flatMap(({ original, thumbnail }) =>
+        [original, thumbnail].map(async ({ url }) => {
+          urls.set(url, await media.assetUrl(url))
+        }),
+      ),
+    )
+  }
+  return toPhotoCollection(manifest, locations, (path) => urls.get(path)!)
 }

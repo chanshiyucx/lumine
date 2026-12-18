@@ -1,29 +1,25 @@
 import 'server-only'
 import {
-  MEDIA_SIGNING_SECRET_ENV,
   PRIVATE_ACCESS_PASSWORD_ENV,
-  PRIVATE_MANIFEST_TOKEN_ENV,
-  PRIVATE_MEDIA_ORIGIN_ENV,
   PRIVATE_SESSION_SECRET_ENV,
 } from '@/lib/env'
 
 export interface PrivateConfig {
   password: string
   sessionSecret: string
-  /** Origin of the private media Worker; it serves assets at its root. */
-  mediaOrigin: string
-  /** Shared with the Worker, which verifies the asset URL signatures. */
-  signingSecret: string
-  /** Shared with the Worker, which serves the private manifest only with it. */
-  manifestToken: string
+  accountId: string
+  bucket: string
+  accessKeyId: string
+  secretAccessKey: string
 }
 
 const PRIVATE_ENV = {
   password: PRIVATE_ACCESS_PASSWORD_ENV,
   sessionSecret: PRIVATE_SESSION_SECRET_ENV,
-  mediaOrigin: PRIVATE_MEDIA_ORIGIN_ENV,
-  signingSecret: MEDIA_SIGNING_SECRET_ENV,
-  manifestToken: PRIVATE_MANIFEST_TOKEN_ENV,
+  accountId: 'R2_ACCOUNT_ID',
+  bucket: 'R2_BUCKET',
+  accessKeyId: 'R2_ACCESS_KEY_ID',
+  secretAccessKey: 'R2_SECRET_ACCESS_KEY',
 } satisfies Record<keyof PrivateConfig, string>
 
 type PrivateEnvValues = Record<keyof PrivateConfig, string | undefined>
@@ -38,9 +34,10 @@ export function getPrivateConfig(): PrivateConfig | null {
   const values: PrivateEnvValues = {
     password: process.env[PRIVATE_ENV.password],
     sessionSecret: process.env[PRIVATE_ENV.sessionSecret],
-    mediaOrigin: process.env[PRIVATE_ENV.mediaOrigin],
-    signingSecret: process.env[PRIVATE_ENV.signingSecret],
-    manifestToken: process.env[PRIVATE_ENV.manifestToken],
+    accountId: process.env[PRIVATE_ENV.accountId],
+    bucket: process.env[PRIVATE_ENV.bucket],
+    accessKeyId: process.env[PRIVATE_ENV.accessKeyId],
+    secretAccessKey: process.env[PRIVATE_ENV.secretAccessKey],
   }
 
   if (!isComplete(values)) {
@@ -48,31 +45,19 @@ export function getPrivateConfig(): PrivateConfig | null {
     return null
   }
 
-  const mediaOrigin = parseOrigin(values.mediaOrigin)
-
-  if (!mediaOrigin) {
-    warnOnce(
-      `Private mode is disabled; ${PRIVATE_ENV.mediaOrigin} is not a valid URL.`,
-    )
+  if (
+    !/^[a-f0-9]{32}$/i.test(values.accountId) ||
+    !/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(values.bucket)
+  ) {
+    warnOnce('Private mode is disabled; invalid R2_ACCOUNT_ID or R2_BUCKET.')
     return null
   }
 
-  return { ...values, mediaOrigin }
+  return values
 }
 
 function isComplete(values: PrivateEnvValues): values is PrivateConfig {
   return Object.values(values).every(Boolean)
-}
-
-// Without a scheme, a value like `localhost:8787` still parses, but its origin
-// is the string 'null'.
-function parseOrigin(value: string) {
-  try {
-    const { origin } = new URL(value)
-    return origin === 'null' ? null : origin
-  } catch {
-    return null
-  }
 }
 
 // Some but not all variables set is most likely a mistake; none set means the
