@@ -1,6 +1,6 @@
 import { AwsClient } from 'aws4fetch'
 import type { PrivateConfig } from './config'
-import type { PrivateSession } from './session'
+import type { PrivateSession } from './session-token'
 
 type StorageConfig = Pick<
   PrivateConfig,

@@ -3,7 +3,7 @@ import { getAlbumMapLocations } from '@/lib/album/locations'
 import { fetchPhotoManifest, toPhotoCollection } from '@/lib/photo/collection'
 import type { PrivateConfig } from './config'
 import { privateMedia } from './r2'
-import type { PrivateSession } from './session'
+import type { PrivateSession } from './session-token'
 
 export async function getPrivatePhotoCollection(
   config: PrivateConfig,
@@ -35,5 +35,9 @@ export async function getPrivatePhotoCollection(
       ),
     )
   }
-  return toPhotoCollection(manifest, locations, (path) => urls.get(path)!)
+  return toPhotoCollection(manifest, locations, (path) => {
+    const url = urls.get(path)
+    if (!url) throw new Error('Missing signed URL for private asset')
+    return url
+  })
 }

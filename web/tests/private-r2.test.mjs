@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { privateMedia } from '../lib/private/r2.ts'
+import {
+  issueSessionToken,
+  verifySessionToken,
+} from '../lib/private/session-token.ts'
 
 const config = {
   bucket: 'gallery',
@@ -8,7 +12,10 @@ const config = {
   accessKeyId: 'example',
   secretAccessKey: 'fake',
 }
-const session = { issuedAt: 1735689600, expiresAt: 1735948800 }
+const credentials = { password: 'test', sessionSecret: 'a'.repeat(32) }
+const token = issueSessionToken(credentials, 1735689600)
+const session = verifySessionToken(credentials, token, 1735948799)
+assert.ok(session)
 const media = privateMedia(config, session)
 
 test('manifest uses server-side GET authorization without a shareable query', async () => {

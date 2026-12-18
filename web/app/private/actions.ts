@@ -2,7 +2,8 @@
 
 import { refresh } from 'next/cache'
 import { getPrivateConfig } from '@/lib/private/config'
-import { isPrivatePassword, startPrivateSession } from '@/lib/private/session'
+import { startPrivateSession } from '@/lib/private/session'
+import { matchesUnlockForm } from '@/lib/private/session-token'
 
 export interface UnlockState {
   error: string | null
@@ -16,13 +17,12 @@ export async function unlockPrivateMode(
   formData: FormData,
 ): Promise<UnlockState> {
   const config = getPrivateConfig()
-  const password = formData.get('password')
 
   if (!config) {
     return { error: 'Private mode is not available.' }
   }
 
-  if (typeof password !== 'string' || !isPrivatePassword(config, password)) {
+  if (!matchesUnlockForm(config.password, formData)) {
     await new Promise((resolve) => setTimeout(resolve, FAILED_UNLOCK_DELAY_MS))
     return { error: 'Incorrect password.' }
   }

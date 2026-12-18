@@ -1,81 +1,43 @@
 import 'server-only'
-import {
-  PRIVATE_ACCESS_PASSWORD_ENV,
-  PRIVATE_SESSION_SECRET_ENV,
-} from '@/lib/env'
+import { z } from 'zod'
+import { MAX_PASSWORD_LENGTH } from './session-token'
 
-export interface PrivateConfig {
-  password: string
-  sessionSecret: string
-  accountId: string
-  bucket: string
-  accessKeyId: string
-  secretAccessKey: string
-}
+const privateEnv = z.object({
+  PRIVATE_ACCESS_PASSWORD: z.string().min(1).max(MAX_PASSWORD_LENGTH),
+  PRIVATE_SESSION_SECRET: z.string().min(32),
+  R2_ACCOUNT_ID: z.string().regex(/^[a-f0-9]{32}$/i),
+  R2_BUCKET: z.string().regex(/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/),
+  R2_ACCESS_KEY_ID: z.string().min(1),
+  R2_SECRET_ACCESS_KEY: z.string().min(1),
+})
 
-const PRIVATE_ENV = {
-  password: PRIVATE_ACCESS_PASSWORD_ENV,
-  sessionSecret: PRIVATE_SESSION_SECRET_ENV,
-  accountId: 'R2_ACCOUNT_ID',
-  bucket: 'R2_BUCKET',
-  accessKeyId: 'R2_ACCESS_KEY_ID',
-  secretAccessKey: 'R2_SECRET_ACCESS_KEY',
-} satisfies Record<keyof PrivateConfig, string>
+const privateConfig = privateEnv.transform((env) => ({
+  password: env.PRIVATE_ACCESS_PASSWORD,
+  sessionSecret: env.PRIVATE_SESSION_SECRET,
+  accountId: env.R2_ACCOUNT_ID,
+  bucket: env.R2_BUCKET,
+  accessKeyId: env.R2_ACCESS_KEY_ID,
+  secretAccessKey: env.R2_SECRET_ACCESS_KEY,
+}))
 
-type PrivateEnvValues = Record<keyof PrivateConfig, string | undefined>
+export type PrivateConfig = z.infer<typeof privateConfig>
 
 let hasWarned = false
 
-/**
- * Returns null when private mode is not fully or validly configured, which
- * disables it rather than breaking every page that checks it.
- */
+/** Fail closed without disabling the public gallery. Never log secret values. */
 export function getPrivateConfig(): PrivateConfig | null {
-  const values: PrivateEnvValues = {
-    password: process.env[PRIVATE_ENV.password],
-    sessionSecret: process.env[PRIVATE_ENV.sessionSecret],
-    accountId: process.env[PRIVATE_ENV.accountId],
-    bucket: process.env[PRIVATE_ENV.bucket],
-    accessKeyId: process.env[PRIVATE_ENV.accessKeyId],
-    secretAccessKey: process.env[PRIVATE_ENV.secretAccessKey],
-  }
-
-  if (!isComplete(values)) {
-    warnIfPartiallyConfigured()
-    return null
-  }
+  const result = privateConfig.safeParse(process.env)
+  if (result.success) return result.data
 
   if (
-    !/^[a-f0-9]{32}$/i.test(values.accountId) ||
-    !/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(values.bucket)
+    !hasWarned &&
+    Object.keys(privateEnv.shape).some((key) => process.env[key])
   ) {
-    warnOnce('Private mode is disabled; invalid R2_ACCOUNT_ID or R2_BUCKET.')
-    return null
+    hasWarned = true
+    const names = result.error.issues.map((issue) => issue.path[0])
+    console.warn(
+      `Private mode is disabled; missing or invalid: ${names.join(', ')}.`,
+    )
   }
-
-  return values
-}
-
-function isComplete(values: PrivateEnvValues): values is PrivateConfig {
-  return Object.values(values).every(Boolean)
-}
-
-// Some but not all variables set is most likely a mistake; none set means the
-// mode is simply off.
-function warnIfPartiallyConfigured() {
-  const names = Object.values(PRIVATE_ENV)
-  const missing = names.filter((name) => !process.env[name])
-
-  if (missing.length < names.length) {
-    warnOnce(`Private mode is disabled; missing ${missing.join(', ')}.`)
-  }
-}
-
-function warnOnce(message: string) {
-  if (hasWarned) {
-    return
-  }
-
-  hasWarned = true
-  console.warn(message)
+  return null
 }
